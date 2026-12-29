@@ -2,7 +2,7 @@
 
 Pure-Crystal RFC 6716 / RFC 7845 Ogg Opus streaming audio encoder and decoder over `IO` streams.
 
-Zero C/FFmpeg runtime dependencies — depends only on [`kino-ogg`](https://github.com/garnet-engine/kino-ogg).
+Zero C/FFmpeg runtime dependencies — depends only on [`kino-ogg`](https://github.com/kino-cr/kino-ogg).
 
 ## Features
 
