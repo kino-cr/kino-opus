@@ -272,6 +272,34 @@ describe Kino::Opus do
       (decoded_slice.size // 2).should eq(24_000)
       pearson_correlation(pcm, decoded_slice, skip: 960 * 2).should be > 0.97
     end
+
+    it "auto-finishes streams with Encoder.open, returns block value, and tolerates manual finish" do
+      pcm = generate_test_pcm(9_600, 2)
+
+      io = IO::Memory.new
+      ret = Kino::Opus::Encoder.open(io, sample_rate: 48_000, channels: 2, bitrate: 128_000) do |enc|
+        enc.write_interleaved(pcm)
+        :opus_done
+      end
+      ret.should eq(:opus_done)
+      io.rewind
+      dec = Kino::Opus.decode(io)
+      dec.sample_rate.should eq(48_000)
+      dec.channels.should eq(2)
+      dec.frames.should eq(9_600)
+      pearson_correlation(pcm, dec.samples, skip: 960 * 2).should be > 0.97
+
+      io2 = IO::Memory.new
+      Kino::Opus::Encoder.open(io2, sample_rate: 48_000, channels: 2, bitrate: 128_000) do |enc|
+        enc.write_interleaved(pcm)
+        enc.finish
+        77
+      end.should eq(77)
+      io2.rewind
+      dec2 = Kino::Opus.decode(io2)
+      dec2.frames.should eq(9_600)
+      pearson_correlation(pcm, dec2.samples, skip: 960 * 2).should be > 0.97
+    end
   end
 
   describe "FFmpeg / libopus interoperability" do

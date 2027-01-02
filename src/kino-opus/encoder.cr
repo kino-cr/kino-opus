@@ -51,6 +51,15 @@ module Kino::Opus
       @ogg.write_packet(tags.to_bytes, 0_i64, bos: false, eos: false, flush: true)
     end
 
+    # Creates an `Encoder`, yields it to the block, and automatically calls `#finish`
+    # on normal completion. Returns the block's value.
+    def self.open(*args, **kwargs, &)
+      encoder = new(*args, **kwargs)
+      result = yield encoder
+      encoder.finish
+      result
+    end
+
     # Feeds interleaved 48 kHz Float32 PCM samples in `[-1.0, 1.0]`.
     def write_interleaved(samples : Slice(Float32)) : Nil
       raise Error.new("Opus encoder is already finished") if @finished
